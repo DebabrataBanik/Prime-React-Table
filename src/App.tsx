@@ -1,6 +1,7 @@
-import { Activity, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import { getArtworks } from "./services/getArtworks"
 import type { ArtworkData } from "./types/data"
+import Table from "./components/Table"
 
 const App = () => {
 
@@ -23,15 +24,13 @@ const App = () => {
     fetchData()
   }, [currentPage])
 
+  console.log(data)
+
   return (
     <main>
-      <Activity mode={loading ? 'hidden' : 'visible'}>
-        {
-          data.map(item => (
-            <div key={item.title}>{item.title}</div>
-          ))
-        }
-      </Activity>
+      <div className="table_content">
+        <Table data={data} />
+      </div>
     </main>
   )
 }
