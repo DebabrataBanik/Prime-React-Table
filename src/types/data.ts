@@ -21,10 +21,10 @@ export interface DataResponse{
 
 export interface ArtworkData{
   id: number;
-  title: string;
-  place_of_origin: string;
-  artist_display: string;
-  date_start: number;
-  date_end: number;
+  title: string | null;
+  place_of_origin: string | null;
+  artist_display: string | null;
+  date_start: number | null;
+  date_end: number | null;
   inscriptions: string | null;
 }
