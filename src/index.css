@@ -1,41 +1,40 @@
-*{
-  /* padding: 0; */
-  margin: 0;
-}
-
-body{
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: antiquewhite;
-}
-
-main{
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.table_content{
-  padding: .5rem 5rem;
-}
-
-.card{
-  background-color: white;
-  padding: 2rem;
-  border-radius: 1rem;
-}
-
-td, th{
-  padding: 7px;
-  padding-left: 10px;
-}
-
-th{
-  padding-block: 20px;
-}
+/* @import "tailwindcss"; */
 
 .p-column-title{
   white-space: nowrap;
+}
+
+button{
+  padding: 0;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  padding-top: 5px;
+}
+.overlay__container{
+  padding: 0;
+}
+
+.p-overlaypanel-content{
+  padding: 1rem;
+}
+
+.overlay{
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  input{
+    padding-left: 5px;
+    line-height: 20px;
+    border-radius: 5px;
+    border: 1px solid gray;
+  }
+
+  button{
+    padding-top: 0px;
+    border: 1px solid gray;
+    padding: 4px;
+    border-radius: 5px;
+  }
 }
