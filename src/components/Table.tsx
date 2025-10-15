@@ -15,7 +15,7 @@ interface TableProps {
 const Table = ({ apiData: { data, totalRecords, rowsLimit, offset }, setCurrentPage, loading}: TableProps) => {
 
   const [selectedArtworks, setSelectedArtworks] = useState<ArtworkData[]>([])
-  const overlayRef = useRef<OverlayPanel | null>(null);
+  const overlayRef = useRef<OverlayPanel>(null);
   const [rowRange, setRowRange] = useState('')
   const [selectedRange, setSelectedRange] = useState<{start: number; end: number;} | null>(null)
 
@@ -43,7 +43,15 @@ const Table = ({ apiData: { data, totalRecords, rowsLimit, offset }, setCurrentP
 
       const otherPageSelections = selectedArtworks.filter(item => !currentPageIds.includes(item.id))
 
-      setSelectedArtworks([...otherPageSelections, ...itemsToSelect])
+      const existingSelections = selectedArtworks.filter(item => currentPageIds.includes(item.id))
+
+      const mergedPageSelections = [
+        ...new Map(
+          [...existingSelections, ...itemsToSelect].map(item => [item.id, item])
+        ).values()
+      ];
+
+      setSelectedArtworks([...otherPageSelections, ...mergedPageSelections])
     }
 
     rangeAppliedPagesRef.current.add(currentPage);
@@ -61,7 +69,7 @@ const Table = ({ apiData: { data, totalRecords, rowsLimit, offset }, setCurrentP
 
     setSelectedArtworks([...otherPageSelections, ...e.value])
   }
-  console.log("overall Selected", selectedArtworks)
+  // console.log("overall Selected", selectedArtworks)
 
   const onPageChange = (e: PaginatorPageChangeEvent) => {
     setCurrentPage(e.page + 1)
@@ -69,7 +77,7 @@ const Table = ({ apiData: { data, totalRecords, rowsLimit, offset }, setCurrentP
 
   const currentPageSelections = useMemo(() => selectedArtworks.filter(item => data.some(d => d.id === item.id)
   ), [selectedArtworks, data]) 
-  console.log(currentPageSelections)
+  // console.log(currentPageSelections)
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -82,8 +90,7 @@ const Table = ({ apiData: { data, totalRecords, rowsLimit, offset }, setCurrentP
     })
 
     setRowRange('')
-    overlayRef.current?.toggle(e)
-    console.log(rowRange)
+    overlayRef.current?.hide()
   }
 
   const selectionHeaderTemplate = () => (
