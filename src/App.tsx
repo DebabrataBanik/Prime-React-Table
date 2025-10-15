@@ -5,31 +5,36 @@ import Table from "./components/Table"
 
 const App = () => {
 
-  const [currentPage, setCurrentPage] = useState<number>(1)
+  const [currentPage, setCurrentPage] = useState(1)
   const [data, setData] = useState<ArtworkData[]>([])
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
+  const [totalRecords, setTotalRecords] = useState(0)
+  const [rowsLimit, setRowsLimit] = useState(0)
+  const [offset, setOffset] = useState(0)
 
   useEffect(() => {
-    async function fetchData(){
+    async function fetchData() {
       setLoading(true)
       try {
         const res = await getArtworks(currentPage)
         setData(res.data)
+        setTotalRecords(res.pagination.total)
+        setRowsLimit(res.pagination.limit)
+        setOffset(res.pagination.offset)
+        console.log(res)
       } catch (error) {
         console.log(error)
-      } finally{
+      } finally {
         setLoading(false)
       }
     }
     fetchData()
   }, [currentPage])
 
-  console.log(data)
-
   return (
     <main>
-      <div className="table_content">
-        <Table data={data} />
+      <div>
+        <Table data={data} totalRecords={totalRecords} setCurrentPage={setCurrentPage} rowsLimit={rowsLimit} offset={offset} loading={loading} />
       </div>
     </main>
   )
