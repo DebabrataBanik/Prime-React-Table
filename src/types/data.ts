@@ -28,3 +28,10 @@ export interface ArtworkData{
   date_end: number | null;
   inscriptions: string | null;
 }
+
+export interface ApiDataState{
+  data: ArtworkData[];
+  totalRecords: number;
+  rowsLimit: number;
+  offset: number;
+}

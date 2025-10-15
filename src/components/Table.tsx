@@ -1,19 +1,16 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
-import type { ArtworkData } from '../types/data';
+import type { ArtworkData, ApiDataState } from '../types/data';
 import { Paginator, type PaginatorPageChangeEvent } from 'primereact/paginator';
 
 interface TableProps {
-  data: ArtworkData[];
-  totalRecords: number;
+  apiData: ApiDataState;
   setCurrentPage: (page: number) => void;
-  rowsLimit: number;
-  offset: number;
   loading: boolean;
 }
 
-const Table = ({ data, totalRecords, setCurrentPage, rowsLimit, offset, loading }: TableProps) => {
+const Table = ({ apiData: { data, totalRecords, rowsLimit, offset }, setCurrentPage, loading }: TableProps) => {
 
   const [selectedArtworks, setSelectedArtworks] = useState<ArtworkData[]>([])
 
@@ -34,7 +31,8 @@ const Table = ({ data, totalRecords, setCurrentPage, rowsLimit, offset, loading 
     setCurrentPage(e.page + 1)
   }
 
-  const currentPageSelections = selectedArtworks.filter(item => data.some(d => d.id === item.id)) 
+  const currentPageSelections = useMemo(() => selectedArtworks.filter(item => data.some(d => d.id === item.id)
+  ), [selectedArtworks, data]) 
   console.log(currentPageSelections)
 
   return (

@@ -1,27 +1,30 @@
 import { useEffect, useState } from "react"
 import { getArtworks } from "./services/getArtworks"
-import type { ArtworkData } from "./types/data"
+import type { ApiDataState } from "./types/data"
 import Table from "./components/Table"
 
 const App = () => {
 
   const [currentPage, setCurrentPage] = useState(1)
-  const [data, setData] = useState<ArtworkData[]>([])
   const [loading, setLoading] = useState(true);
-  const [totalRecords, setTotalRecords] = useState(0)
-  const [rowsLimit, setRowsLimit] = useState(0)
-  const [offset, setOffset] = useState(0)
+  const [apiData, setApiData] = useState<ApiDataState>({
+    data: [],
+    totalRecords: 0,
+    rowsLimit: 0,
+    offset: 0
+  })
 
   useEffect(() => {
     async function fetchData() {
       setLoading(true)
       try {
         const res = await getArtworks(currentPage)
-        setData(res.data)
-        setTotalRecords(res.pagination.total)
-        setRowsLimit(res.pagination.limit)
-        setOffset(res.pagination.offset)
-        console.log(res)
+        setApiData({
+          data: res.data,
+          totalRecords: res.pagination.total,
+          rowsLimit: res.pagination.limit,
+          offset: res.pagination.offset
+        })
       } catch (error) {
         console.log(error)
       } finally {
@@ -34,7 +37,7 @@ const App = () => {
   return (
     <main>
       <div>
-        <Table data={data} totalRecords={totalRecords} setCurrentPage={setCurrentPage} rowsLimit={rowsLimit} offset={offset} loading={loading} />
+        <Table apiData={apiData} setCurrentPage={setCurrentPage} loading={loading} />
       </div>
     </main>
   )
