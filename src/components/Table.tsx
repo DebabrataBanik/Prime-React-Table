@@ -12,62 +12,61 @@ interface TableProps {
   loading: boolean;
 }
 
-const Table = ({ apiData: { data, totalRecords, rowsLimit, offset }, setCurrentPage, loading}: TableProps) => {
+const Table = ({ apiData: { data, totalRecords, rowsLimit, offset }, setCurrentPage, loading }: TableProps) => {
 
-  const [selectedArtworks, setSelectedArtworks] = useState<ArtworkData[]>([])
+  const [selectedArtworkIds, setSelectedArtworkIds] = useState<Set<number>>(new Set())
   const overlayRef = useRef<OverlayPanel>(null);
   const [rowRange, setRowRange] = useState('')
-  const [selectedRange, setSelectedRange] = useState<{start: number; end: number;} | null>(null)
+  const [selectedRange, setSelectedRange] = useState<{ start: number; end: number; } | null>(null)
 
   const rangeAppliedPagesRef = useRef<Set<number>>(new Set())
-  const currentPage = Math.floor(offset/rowsLimit) + 1;
+  const currentPage = Math.floor(offset / rowsLimit) + 1;
 
   useEffect(() => {
     rangeAppliedPagesRef.current.clear();
   }, [selectedRange])
 
   useEffect(() => {
-    if(!selectedRange || data.length === 0) return;
+    if (!selectedRange || data.length === 0) return;
 
-    if(rangeAppliedPagesRef.current.has(currentPage)) return;
-    
-    const {start, end} = selectedRange;
+    if (rangeAppliedPagesRef.current.has(currentPage)) return;
+
+    const { start, end } = selectedRange;
 
     const itemsToSelect = data.filter((_, idx) => {
       const globalIdx = idx + offset;
       return globalIdx >= start && globalIdx < end;
     })
 
-    if(itemsToSelect.length > 0){
-      const currentPageIds = data.map(item => item.id)
+    if (itemsToSelect.length > 0) {
 
-      const otherPageSelections = selectedArtworks.filter(item => !currentPageIds.includes(item.id))
+      setSelectedArtworkIds(prev => {
+        const idSet = new Set(prev);
+        itemsToSelect.forEach(item => idSet.add(item.id))
 
-      const existingSelections = selectedArtworks.filter(item => currentPageIds.includes(item.id))
-
-      const mergedPageSelections = [
-        ...new Map(
-          [...existingSelections, ...itemsToSelect].map(item => [item.id, item])
-        ).values()
-      ];
-
-      setSelectedArtworks([...otherPageSelections, ...mergedPageSelections])
+        return idSet;
+      })
     }
 
     rangeAppliedPagesRef.current.add(currentPage);
 
   }, [data, offset, selectedRange, currentPage])
 
-  const handleSelection = (e : {value : ArtworkData[]}) => {
+  const handleSelection = (e: { value: ArtworkData[] }) => {
     // console.log(e.value)
 
     // tracking current page item ids
     const currentPageIds = data.map(item => item.id)
 
-    // this gives us the selections from other pages
-    const otherPageSelections = selectedArtworks.filter(item => !currentPageIds.includes(item.id))
+    // using set for its uniqueness
+    setSelectedArtworkIds(prev => {
+      const idSet = new Set(prev);
+      // e.value, single source of truth for current page selections
+      currentPageIds.forEach(id => idSet.delete(id))
+      e.value.forEach(item => idSet.add(item.id))
 
-    setSelectedArtworks([...otherPageSelections, ...e.value])
+      return idSet;
+    })
   }
   // console.log("overall Selected", selectedArtworks)
 
@@ -75,14 +74,13 @@ const Table = ({ apiData: { data, totalRecords, rowsLimit, offset }, setCurrentP
     setCurrentPage(e.page + 1)
   }
 
-  const currentPageSelections = useMemo(() => selectedArtworks.filter(item => data.some(d => d.id === item.id)
-  ), [selectedArtworks, data]) 
-  // console.log(currentPageSelections)
+  const currentPageSelections = useMemo(() => data.filter(item => selectedArtworkIds.has(item.id))
+  ,[selectedArtworkIds, data])
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
     const range = +(rowRange);
-    if(!range || range<=0) return; 
+    if (!range || range <= 0) return;
 
     setSelectedRange({
       start: offset,
@@ -103,9 +101,9 @@ const Table = ({ apiData: { data, totalRecords, rowsLimit, offset }, setCurrentP
       </button>
       <OverlayPanel ref={overlayRef}>
         <form onSubmit={handleSubmit} className='overlay'>
-          <input 
-            type='number' 
-            value={rowRange} 
+          <input
+            type='number'
+            value={rowRange}
             onChange={e => setRowRange(e.target.value)} placeholder='Select Rows'
           />
           <button type='submit'>Submit</button>
